@@ -1,0 +1,41 @@
+#!/bin/bash
+# Tidy Mac 7.0 — stable Finder launcher. Reuse the existing local runtime.
+set -euo pipefail
+umask 077
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+DATA="$HOME/Library/Application Support/Tidy Mac Fresh"
+if [[ ! -d "$DATA/runtime-m1-v1" && -d "$HOME/Library/Application Support/Tidy Mac/runtime-m1-v1" ]]; then
+  DATA="$HOME/Library/Application Support/Tidy Mac"
+fi
+notice() {
+  /usr/bin/osascript - "$1" <<'APPLESCRIPT' || true
+on run argv
+ display dialog (item 1 of argv) with title "Tidy Mac 7.0" buttons {"OK"} default button "OK" with icon caution
+end run
+APPLESCRIPT
+}
+if [[ "$(/usr/bin/uname -s)" != Darwin ]] || [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || true)" != 1 ]]; then
+  notice 'This build is intended for Apple Silicon macOS.'; exit 1
+fi
+mkdir -p "$DATA"
+RUNTIME="$DATA/runtime-m1-v1"
+if [[ ! -f "$RUNTIME/ready" ]]; then
+  notice 'The existing Tidy Mac private Python runtime could not be located. No downloads or file changes were performed. Keep your previous installation and support files.'; exit 1
+fi
+ENVPATH=''
+IFS= read -r ENVPATH < "$RUNTIME/ready" || true
+case "$ENVPATH" in "$RUNTIME"/env.*) ;; *) notice 'The existing runtime record is invalid. No archive files have changed.'; exit 1 ;; esac
+if [[ ! -x "$ENVPATH/bin/python" ]]; then
+  notice 'The recorded Tidy Mac runtime is missing. No installation or archive changes were performed.'; exit 1
+fi
+export PATH="$ENVPATH/bin:$DATA/analyzers-v4/ffmpeg-env/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export TIDY_MAC_DATA="$DATA" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONHOME PYTHONPATH TCL_LIBRARY TK_LIBRARY CONDA_PREFIX VIRTUAL_ENV || true
+LOG="$DATA/launch7.log"
+if ! "$ENVPATH/bin/python" -c 'import tkinter, fitz, PIL, platform; assert platform.machine() == "arm64"; tkinter.Tcl()' >> "$LOG" 2>&1; then
+  notice 'The existing runtime failed its dependency check. See launch7.log in Tidy Mac Application Support. No archive files were changed.'; exit 1
+fi
+cd "$RES"
+if ! "$ENVPATH/bin/python" "$RES/updater.py" >> "$LOG" 2>&1; then
+  notice 'Tidy Mac 7.0 could not start or exited with an error. See launch7.log in Application Support. Your earlier catalog and application are retained.'; exit 1
+fi

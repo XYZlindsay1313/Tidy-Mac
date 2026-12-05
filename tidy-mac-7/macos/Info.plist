@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Tidy Mac 7</string>
+	<key>CFBundleExecutable</key>
+	<string>launch</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.tidymac.archive7</string>
+	<key>CFBundleName</key>
+	<string>Tidy Mac 7</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>7.0</string>
+	<key>CFBundleVersion</key>
+	<string>70</string>
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Move separately approved originals to Finder Trash.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Analyze selected folders only; no file changes without approval.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Read only selected folders; Project COSOR is protected.</string>
+</dict>
+</plist>
